@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Garden - 영어 단어 학습</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
+
+:root {
+  --purple:#7966d9;
+  --light:#f4f1ff;
+  --pink:#ffdfeb;
+  --yellow:#fff0bd;
+  --green:#d9f3e5;
+  --ink:#34334b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:#f8f7ff;color:var(--ink);
+  font-family:'Noto Sans KR',sans-serif;
+}
+header{
+  background:linear-gradient(120deg,#8775e9,#b39ae9);
+  padding:27px 20px 32px;color:white;
+  border-radius:0 0 30px 30px;
+}
+.header-inner{max-width:850px;margin:auto}
+.logo{font-family:'Jua';font-size:27px}
+header h1{font-family:'Jua';font-size:31px;margin:22px 0 8px}
+header p{font-size:14px;opacity:.95;margin:0}
+main{max-width:850px;margin:22px auto;padding:0 16px 40px}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;margin-bottom:20px;
+}
+.stat{
+  background:white;border-radius:17px;padding:15px 8px;
+  text-align:center;box-shadow:0 3px 12px #38305b0a;
+}
+.stat strong{display:block;font-size:23px;color:var(--purple)}
+.stat span{font-size:12px;color:#888}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
+.tab{
+  flex:1;min-width:90px;border:0;border-radius:13px;
+  background:#fff;padding:13px 8px;font-family:inherit;
+  font-weight:700;color:#777;cursor:pointer;
+}
+.tab.active{background:var(--purple);color:white}
+.panel{display:none}
+.panel.active{display:block}
+.section-title{font-family:'Jua';font-size:23px;margin:15px 0 6px}
+.sub{font-size:13px;color:#888;margin-bottom:17px}
+.progress{
+  height:9px;background:#e9e5f5;border-radius:20px;
+  overflow:hidden;margin:12px 0 20px;
+}
+.progress div{height:100%;background:#8875e6;width:0%;transition:.3s}
+.flashcard{
+  background:white;border-radius:25px;padding:25px 20px;
+  text-align:center;min-height:345px;
+  box-shadow:0 5px 22px #493e7010;
+}
+.word-number{font-size:12px;color:#aaa}
+.picture{
+  font-size:95px;margin:14px 0 8px;
+  height:115px;display:flex;align-items:center;justify-content:center;
+}
+.word{font-family:'Jua';font-size:37px;color:#6553c4;margin:5px}
+.pronunciation{color:#999;font-size:14px;margin:4px}
+.meaning{font-size:20px;font-weight:800;margin:15px}
+.example{
+  background:#f7f5ff;border-radius:13px;padding:13px;
+  font-size:14px;line-height:1.7;margin-top:15px;
+}
+.example b{color:#7966d9}
+button{font-family:inherit}
+.actions{
+  display:flex;justify-content:center;gap:10px;
+  margin-top:17px;flex-wrap:wrap;
+}
+.btn{
+  border:0;border-radius:13px;padding:13px 20px;
+  font-weight:700;cursor:pointer;font-size:14px;
+}
+.primary{background:var(--purple);color:white}
+.secondary{background:#eeeafb;color:#6553c4}
+.sound{background:#fff0bd;color:#8a6919}
+button:disabled{opacity:.4;cursor:not-allowed}
+.category{
+  display:flex;gap:7px;overflow-x:auto;margin:15px 0;
+}
+.category button{
+  border:1px solid #e5e0f2;background:white;
+  border-radius:20px;padding:9px 14px;white-space:nowrap;
+  color:#777;cursor:pointer;
+}
+.category button.active{background:#e9e3ff;color:#6955c7;border-color:#cfc4ff}
+.quiz-card{
+  background:white;border-radius:22px;padding:22px;
+  box-shadow:0 4px 20px #493e7010;
+}
+.quiz-picture{font-size:70px;text-align:center;margin:12px}
+.quiz-question{text-align:center;font-size:22px;font-weight:800;margin:15px 0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option{
+  border:2px solid #eeeaf6;background:white;padding:15px 8px;
+  border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;
+}
+.option.correct{background:#dcf5e6;border-color:#60bd86;color:#237447}
+.option.wrong{background:#ffe4e7;border-color:#ed8b9b;color:#a33d51}
+.feedback{
+  margin-top:15px;padding:13px;border-radius:13px;
+  text-align:center;font-size:14px;line-height:1.6;
+  display:none;
+}
+.feedback.show{display:block}
+.list{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.word-item{
+  background:white;border-radius:15px;padding:13px;
+  display:flex;align-items:center;gap:10px;
+}
+.word-item .emoji{font-size:30px}
+.word-item strong{font-size:15px}
+.word-item small{display:block;color:#888;margin-top:3px}
+.word-item button{
+  margin-left:auto;border:0;background:#f0edff;
+  color:#6553c4;border-radius:10px;padding:8px;cursor:pointer;
+}
+.empty{text-align:center;padding:35px;color:#999;background:white;border-radius:18px}
+footer{text-align:center;color:#aaa;font-size:12px;padding:20px}
+@media(max-width:550px){
+  header h1{font-size:27px}
+  .list{grid-template-columns:1fr}
+  .options{grid-template-columns:1fr 1fr}
+  .stat{padding:12px 5px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="logo">🌱 WORD GARDEN</div>
+    <h1>영어 단어가 쑥쑥 자라는 곳!</h1>
+    <p>그림으로 이해하고, 소리로 듣고, 퀴즈로 기억하자!</p>
+  </div>
+</header>
+
+<main>
+  <div class="stats">
+    <div class="stat"><strong id="learnedCount">0</strong><span>학습한 단어</span></div>
+    <div class="stat"><strong id="correctCount">0</strong><span>퀴즈 정답</span></div>
+    <div class="stat"><strong id="wrongCount">0</strong><span>다시 복습할 단어</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="learn">📖 단어 학습</button>
+    <button class="tab" data-tab="quiz">🎯 단어 퀴즈</button>
+    <button class="tab" data-tab="review">🔄 오답 복습</button>
+    <button class="tab" data-tab="all">📚 단어 목록</button>
+  </div>
+
+  <section id="learn" class="panel active">
+    <div class="section-title">오늘의 단어 공부 🌼</div>
+    <div class="sub">그림을 보고 영어 단어와 뜻을 연결해 보세요.</div>
+    <div class="category" id="categories"></div>
+    <div class="progress"><div id="learnProgress"></div></div>
+    <div class="flashcard">
+      <div class="word-number" id="wordNumber">WORD 1 / 12</div>
+      <div class="picture" id="picture">🍎</div>
+      <div class="word" id="word">abundant</div>
+      <div class="pronunciation" id="pronunciation">[əˈbʌndənt]</div>
+      <div class="meaning" id="meaning">풍부한</div>
+      <button class="btn sound" onclick="speak(currentWord().word)">🔊 발음 듣기</button>
+      <div class="example">
+        <div id="example">There is abundant food.</div>
+        <b id="translation">음식이 풍부하다.</b>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" onclick="move(-1)">← 이전</button>
+      <button class="btn primary" onclick="markLearned()">✓ 학습 완료</button>
+      <button class="btn secondary" onclick="move(1)">다음 →</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="panel">
+    <div class="section-title">단어 퀴즈 도전! 🏆</div>
+    <div class="sub">그림 또는 영어 단어를 보고 알맞은 뜻을 선택하세요.</div>
+    <div class="progress"><div id="quizProgress"></div></div>
+    <div class="quiz-card">
+      <div class="word-number" id="quizNumber">QUESTION 1 / 10</div>
+      <div class="quiz-picture" id="quizPicture">🍎</div>
+      <div class="quiz-question" id="quizQuestion">abundant의 뜻은?</div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="nextQuiz" onclick="nextQuestion()" disabled>다음 문제 →</button>
+      <button class="btn secondary" onclick="startQuiz()">새 퀴즈 시작</button>
+    </div>
+    <div id="quizResult"></div>
+  </section>
+
+  <section id="review" class="panel">
+    <div class="section-title">다시 보면 내 것이 되는 단어! 🔄</div>
+    <div class="sub">퀴즈에서 틀린 단어를 모아 다시 공부해 보세요.</div>
+    <div id="reviewList"></div>
+  </section>
+
+  <section id="all" class="panel">
+    <div class="section-title">전체 단어 목록 📚</div>
+    <div class="sub">오늘 배울 중학교 수준의 필수 영어 단어입니다.</div>
+    <div class="list" id="allList"></div>
+  </section>
+</main>
+<footer>🌱 WORD GARDEN · 매일 조금씩, 영어 단어와 친해지기!</footer>
+
+<script>
+const words = [
+ {word:"abundant",meaning:"풍부한",emoji:"🌾",pron:"[əˈbʌndənt]",example:"There is abundant food.",trans:"음식이 풍부하다.",cat:"형용사"},
+ {word:"reluctant",meaning:"꺼리는, 내키지 않는",emoji:"🙅",pron:"[rɪˈlʌktənt]",example:"He was reluctant to go.",trans:"그는 가기를 꺼렸다.",cat:"형용사"},
+ {word:"brief",meaning:"짧은, 간단한",emoji:"⏱️",pron:"[briːf]",example:"We had a brief meeting.",trans:"우리는 짧은 회의를 했다.",cat:"형용사"},
+ {word:"discover",meaning:"발견하다",emoji:"🔎",pron:"[dɪˈskʌvər]",example:"I discovered a new place.",trans:"나는 새로운 장소를 발견했다.",cat:"동사"},
+ {word:"protect",meaning:"보호하다",emoji:"🛡️",pron:"[prəˈtekt]",example:"We should protect nature.",trans:"우리는 자연을 보호해야 한다.",cat:"동사"},
+ {word:"improve",meaning:"향상시키다, 개선하다",emoji:"📈",pron:"[ɪmˈpruːv]",example:"I want to improve my English.",trans:"나는 영어 실력을 향상시키고 싶다.",cat:"동사"},
+ {word:"challenge",meaning:"도전, 어려운 과제",emoji:"🏔️",pron:"[ˈtʃælɪndʒ]",example:"Learning English is a challenge.",trans:"영어를 배우는 것은 도전이다.",cat:"명사"},
+ {word:"environment",meaning:"환경",emoji:"🌳",pron:"[ɪnˈvaɪrənmənt]",example:"We must save the environment.",trans:"우리는 환경을 지켜야 한다.",cat:"명사"},
+ {word:"compare",meaning:"비교하다",emoji:"⚖️",pron:"[kəmˈper]",example:"Compare the two pictures.",trans:"두 그림을 비교해 보세요.",cat:"동사"},
+ {word:"necessary",meaning:"필요한",emoji:"✅",pron:"[ˈnesəseri]",example:"Water is necessary for life.",trans:"물은 생명에 필요하다.",cat:"형용사"},
+ {word:"opportunity",meaning:"기회",emoji:"🚪",pron:"[ˌɑːpərˈtuːnəti]",example:"This is a good opportunity.",trans:"이것은 좋은 기회이다.",cat:"명사"},
+ {word:"communicate",meaning:"의사소통하다",emoji:"💬",pron:"[kəˈmjuːnɪkeɪt]",example:"We communicate in English.",trans:"우리는 영어로 의사소통한다.",cat:"동사"}
+];
+
+let category="전체",index=0;
+let learned=new Set(),wrong=new Set(),correctTotal=0;
+let quizItems=[],quizIndex=0,quizScore=0,answered=false;
+
+const $=id=>document.getElementById(id);
+function currentWords(){
+ return category==="전체"?words:words.filter(w=>w.cat===category);
+}
+function currentWord(){return currentWords()[index]}
+function updateStats(){
+ $("learnedCount").textContent=learned.size;
+ $("correctCount").textContent=correctTotal;
+ $("wrongCount").textContent=wrong.size;
+}
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  alert("이 브라우저에서는 음성 기능을 지원하지 않습니다.");return;
+ }
+ speechSynthesis.cancel();
+ const utter=new SpeechSynthesisUtterance(text);
+ utter.lang="en-US";utter.rate=.85;
+ speechSynthesis.speak(utter);
+}
+function renderCategories(){
+ const cats=["전체","명사","동사","형용사"];
+ $("categories").innerHTML=cats.map(c=>
+ `<button class="${category===c?"active":""}" onclick="setCategory('${c}')">${c}</button>`
+ ).join("");
+}
+function setCategory(c){
+ category=c;index=0;renderCategories();renderWord();
+}
+function renderWord(){
+ const list=currentWords();
+ if(index>=list.length)index=0;
+ const w=currentWord();
+ $("wordNumber").textContent=`WORD ${index+1} / ${list.length}`;
+ $("picture").textContent=w.emoji;
+ $("word").textContent=w.word;
+ $("pronunciation").textContent=w.pron;
+ $("meaning").textContent=w.meaning;
+ $("example").textContent=w.example;
+ $("translation").textContent=w.trans;
+ $("learnProgress").style.width=(learned.size/words.length*100)+"%";
+ updateStats();
+}
+function move(n){
+ index=(index+n+currentWords().length)%currentWords().length;
+ renderWord();
+}
+function markLearned(){
+ learned.add(currentWord().word);
+ updateStats();renderWord();
+ if(index<currentWords().length-1)move(1);
+ else alert("이 단어 목록을 모두 살펴봤어요! 잘했어요! 🌟");
+}
+function renderAll(){
+ $("allList").innerHTML=words.map(w=>`
+ <div class="word-item">
+ <span class="emoji">${w.emoji}</span>
+ <div><strong>${w.word}</strong><small>${w.meaning}</small></div>
+ <button onclick="speak('${w.word}')">🔊</button>
+ </div>`).join("");
+}
+function renderReview(){
+ const items=words.filter(w=>wrong.has(w.word));
+ $("reviewList").innerHTML=items.length?`
+ <div class="list">${items.map(w=>`
+ <div class="word-item">
+ <span class="emoji">${w.emoji}</span>
+ <div><strong>${w.word}</strong><small>${w.meaning}</small></div>
+ <button onclick="speak('${w.word}')">🔊</button>
+ </div>`).join("")}</div>
+ <div class="actions">
+ <button class="btn primary" onclick="startReviewQuiz()">오답 다시 풀기</button>
+ <button class="btn secondary" onclick="clearWrong()">복습 목록 초기화</button>
+ </div>`:
+ `<div class="empty">🎉 아직 틀린 단어가 없어요!<br>퀴즈를 풀면 복습할 단어가 여기에 모여요.</div>`;
+}
+function clearWrong(){
+ wrong.clear();renderReview();updateStats();
+}
+function shuffle(arr){
+ return [...arr].sort(()=>Math.random()-.5);
+}
+function startQuiz(){
+ quizItems=shuffle(words).slice(0,10);
+ quizIndex=0;quizScore=0;
+ $("quizResult").innerHTML="";
+ showQuestion();
+}
+function startReviewQuiz(){
+ if(!wrong.size){alert("복습할 단어가 없어요!");return;}
+ quizItems=shuffle(words.filter(w=>wrong.has(w.word)));
+ quizIndex=0;quizScore=0;
+ $("quizResult").innerHTML="";
+ showQuestion();
+}
+function showQuestion(){
+ if(quizIndex>=quizItems.length){finishQuiz();return;}
+ answered=false;
+ const w=quizItems[quizIndex];
+ $("quizNumber").textContent=`QUESTION ${quizIndex+1} / ${quizItems.length}`;
+ $("quizPicture").textContent=w.emoji;
+ $("quizQuestion").textContent=`${w.word}의 뜻은?`;
+ $("quizProgress").style.width=(quizIndex/quizItems.length*100)+"%";
+ $("feedback").className="feedback";
+ $("feedback").textContent="";
+ $("nextQuiz").disabled=true;
+ const distractors=shuffle(words.filter(x=>x.word!==w.word)).slice(0,3);
+ const options=shuffle([w,...distractors]);
+ $("options").innerHTML=options.map(o=>
+ `<button class="option" onclick="checkAnswer(this,'${o.word}')">${o.meaning}</button>`
+ ).join("");
+}
+function checkAnswer(btn,answer){
+ if(answered)return;
+ answered=true;
+ const w=quizItems[quizIndex];
+ const isCorrect=answer===w.word;
+ if(isCorrect){
+  quizScore++;correctTotal++;
+  wrong.delete(w.word);
+  $("feedback").textContent="🎉 정답이에요! "+w.word+" = "+w.meaning;
+  $("feedback").style.background="#e0f6e9";
+ }else{
+  wrong.add(w.word);
+  $("feedback").textContent=`💡 아쉬워요! 정답은 ${w.meaning} (${w.word}) 이에요.`;
+  $("feedback").style.background="#fff0e7";
+ }
+ $("feedback").classList.add("show");
+ document.querySelectorAll(".option").forEach(b=>{
+  b.disabled=true;
+  const match=words.find(x=>x.meaning===b.textContent);
+  if(match&&match.word===w.word)b.classList.add("correct");
+ });
+ if(!isCorrect)btn.classList.add("wrong");
+ $("nextQuiz").disabled=false;
+ updateStats();
+}
+function nextQuestion(){
+ if(!answered)return;
+ quizIndex++;showQuestion();
+}
+function finishQuiz(){
+ $("quizNumber").textContent="QUIZ COMPLETE!";
+ $("quizPicture").textContent="🏆";
+ $("quizQuestion").textContent=`${quizScore} / ${quizItems.length} 정답!`;
+ $("options").innerHTML="";
+ $("feedback").className="feedback show";
+ $("feedback").style.background="#eeeafb";
+ $("feedback").textContent=quizScore===quizItems.length?
+ "완벽해요! 모든 문제를 맞혔어요! 🎉":
+ "수고했어요! 틀린 단어를 복습하고 다시 도전해 보세요!";
+ $("nextQuiz").disabled=true;
+ $("quizProgress").style.width="100%";
+ $("quizResult").innerHTML=`<div class="actions"><button class="btn secondary" onclick="startQuiz()">다시 도전하기</button></div>`;
+ renderReview();updateStats();
+}
+document.querySelectorAll(".tab").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  btn.classList.add("active");
+  $(btn.dataset.tab).classList.add("active");
+  if(btn.dataset.tab==="review")renderReview();
+  if(btn.dataset.tab==="all")renderAll();
+ });
+});
+renderCategories();
+renderWord();
+renderAll();
+renderReview();
+startQuiz();
+</script>
+</body>
+</html>
